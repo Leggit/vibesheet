@@ -26,6 +26,12 @@ npm test
 npm run build
 ```
 
+## Deploy to GitHub Pages
+
+The `main` branch is deployed automatically with GitHub Actions. In the GitHub repository, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**. After the workflow completes, the app is available at [https://leggit.github.io/vibesheet/](https://leggit.github.io/vibesheet/).
+
+The Pages build uses `/vibesheet/` as its base path, so Angular assets load correctly from this project site's URL.
+
 ## Architecture
 
 - `src/app/features/` contains UI features: the workbook page composes smaller header, toolbar, formula-bar, grid, tabs, and status components.
