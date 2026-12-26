@@ -4,6 +4,8 @@ As a full stack developer, I have long been in awe of feature rich and highly co
 
 Does it have feature parity with Excel and Google Sheets? Absolutely not. Is it full of bugs and half completed functionality? Yes. Did it only take a few prompts and a couple of hours to build? Also yes.
 
+![alt text](readme-image.png)
+
 ## Tech stack at a glance
 
 An Angular 21 and TypeScript spreadsheet UI structured as a small feature-oriented application. It demonstrates standalone components, signal-based state, a pure formula domain, virtualized rows, undo/redo, and dependency-injected persistence.
