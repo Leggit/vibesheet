@@ -1,0 +1,197 @@
+<section
+  class="chart-card"
+  [attr.data-chart-type]="view().chart.type"
+  [attr.data-range]="view().chart.range"
+  [style.left.px]="view().x"
+  [style.top.px]="view().y"
+  [style.width.px]="view().width"
+  [style.height.px]="view().height"
+>
+  <header (pointerdown)="beginInteraction($event, 'move')">
+    <div>
+      <strong>{{ view().chart.title }}</strong>
+      <span>{{ view().chart.type }} · {{ view().chart.range }}</span>
+    </div>
+    <div class="chart-actions">
+      <button
+        type="button"
+        [attr.aria-label]="'Edit ' + view().chart.title"
+        (pointerdown)="$event.stopPropagation()"
+        (click)="editChart()"
+      >
+        Edit
+      </button>
+      <button
+        type="button"
+        [attr.aria-label]="'Remove ' + view().chart.title"
+        (pointerdown)="$event.stopPropagation()"
+        (click)="removeChart()"
+      >
+        ×
+      </button>
+    </div>
+  </header>
+  @if (view().chart.type === 'pie') {
+    @if (view().hasPieData) {
+      <svg
+        class="chart-svg pie-svg"
+        viewBox="0 0 600 264"
+        role="img"
+        [attr.aria-label]="view().chart.title"
+      >
+        <title>{{ view().chart.title }}</title>
+        @for (slice of view().pieSlices; track slice.label) {
+          <path [attr.d]="slice.path" [attr.fill]="slice.color">
+            <title>{{ slice.label }}: {{ slice.percentage }}</title>
+          </path>
+          @if (view().chart.showLabels && slice.percentage !== '0%') {
+            <text class="pie-data-label" [attr.x]="slice.x" [attr.y]="slice.y">
+              {{ slice.percentage }}
+            </text>
+          }
+        }
+      </svg>
+    } @else {
+      <p class="chart-empty">Add positive numeric values to this range to draw a pie chart.</p>
+    }
+  } @else if (view().hasData) {
+    <svg class="chart-svg" viewBox="0 0 600 264" role="img" [attr.aria-label]="view().chart.title">
+      <title>{{ view().chart.title }}</title>
+      @for (tick of view().ticks; track tick.label + tick.y) {
+        <line class="chart-gridline" x1="58" [attr.y1]="tick.y" x2="582" [attr.y2]="tick.y"></line>
+        <text class="chart-axis-label" x="50" [attr.y]="tick.y + 3" text-anchor="end">
+          {{ tick.label }}
+        </text>
+      }
+      <line class="chart-axis" x1="58" y1="18" x2="58" y2="208"></line>
+      <line class="chart-axis" x1="58" y1="208" x2="582" y2="208"></line>
+      @for (category of view().categories; track category.label + category.x) {
+        <text class="chart-category-label" [attr.x]="category.x" y="228" text-anchor="middle">
+          {{ category.label }}
+        </text>
+      }
+      @for (series of view().series; track series.name) {
+        @if (view().chart.type === 'bar') {
+          @for (point of series.points; track $index) {
+            @if (point.value !== null) {
+              <rect
+                [attr.x]="point.barX"
+                [attr.y]="point.barY"
+                [attr.width]="point.barWidth"
+                [attr.height]="point.barHeight"
+                [attr.fill]="series.color"
+              >
+                <title>{{ point.category }} · {{ series.name }}: {{ point.label }}</title>
+              </rect>
+              @if (view().chart.showLabels) {
+                <text
+                  class="chart-data-label"
+                  [attr.x]="point.barX + point.barWidth / 2"
+                  [attr.y]="point.barY - 4"
+                  text-anchor="middle"
+                >
+                  {{ point.label }}
+                </text>
+              }
+            }
+          }
+        } @else {
+          <path class="chart-line" [attr.d]="series.path" [attr.stroke]="series.color"></path>
+          @for (point of series.points; track $index) {
+            @if (point.value !== null) {
+              <circle
+                class="chart-point"
+                [attr.cx]="point.x"
+                [attr.cy]="point.y"
+                r="3.5"
+                [attr.fill]="series.color"
+              >
+                <title>{{ point.category }} · {{ series.name }}: {{ point.label }}</title>
+              </circle>
+              @if (view().chart.showLabels) {
+                <text
+                  class="chart-data-label"
+                  [attr.x]="point.x"
+                  [attr.y]="point.y - 8"
+                  text-anchor="middle"
+                >
+                  {{ point.label }}
+                </text>
+              }
+            }
+          }
+        }
+      }
+    </svg>
+  } @else {
+    <p class="chart-empty">
+      No numeric data in this range. Edit the chart to choose another range.
+    </p>
+  }
+  @if (view().chart.showLegend !== false && view().legend.length) {
+    <div class="chart-legend" aria-label="Chart legend">
+      @for (item of view().legend; track item.label) {
+        <span>
+          <i [style.backgroundColor]="item.color"></i>
+          {{ item.label }}{{ item.value ? ' · ' + item.value : '' }}
+        </span>
+      }
+    </div>
+  }
+  <button
+    type="button"
+    class="chart-resize-handle"
+    [attr.aria-label]="'Resize ' + view().chart.title"
+    (pointerdown)="beginInteraction($event, 'resize')"
+    (keydown)="resizeWithKeyboard($event)"
+  ></button>
+</section>
+@if (editing()) {
+  <div class="chart-dialog-backdrop" role="presentation" (mousedown)="closeEditor()">
+    <section
+      class="chart-dialog"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'Edit ' + chart().title"
+      (mousedown)="$event.stopPropagation()"
+    >
+      <h2>Edit chart</h2>
+      <label>
+        Chart title
+        <input [value]="editTitle()" (input)="updateText($event, 'title')" />
+      </label>
+      <label>
+        Data range
+        <input [value]="editRange()" (input)="updateText($event, 'range')" placeholder="A1:B6" />
+      </label>
+      <label>
+        Chart type
+        <select [value]="editType()" (change)="updateType($event)">
+          <option value="bar">Column chart</option>
+          <option value="line">Line chart</option>
+          <option value="pie">Pie chart</option>
+        </select>
+      </label>
+      <label>
+        Sort categories by first series
+        <select [value]="editSort()" (change)="updateSort($event)">
+          <option value="none">Source order</option>
+          <option value="ascending">Ascending</option>
+          <option value="descending">Descending</option>
+        </select>
+      </label>
+      <label class="chart-checkbox">
+        <input type="checkbox" [checked]="editLegend()" (change)="updateToggle($event, 'legend')" />
+        Show legend
+      </label>
+      <label class="chart-checkbox">
+        <input type="checkbox" [checked]="editLabels()" (change)="updateToggle($event, 'labels')" />
+        Show data labels
+      </label>
+      <div class="chart-dialog-actions">
+        <button type="button" (click)="closeEditor()">Cancel</button>
+        <button type="button" class="chart-save-button" (click)="saveSettings()">Save</button>
+      </div>
+    </section>
+  </div>
+}

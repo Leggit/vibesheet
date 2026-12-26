@@ -31,9 +31,9 @@ This roadmap distinguishes implemented behavior from planned work. The current a
 - [x] Import and export CSV.
 - [x] Download and restore JSON workbook backups.
 - [x] Open the browser print dialog for print/export PDF.
-- [~] Insert chart definitions for bar, line, and pie charts.
-- [ ] Render charts from the selected data and support axes, legends, labels, colors, sorting, resizing, and position editing.
-- [ ] Support charts from multiple ranges and update them when source cells change.
+- [x] Create bar, line, and pie charts from selected ranges with validated, formula-aware source data.
+- [x] Render editable charts with axes, legends, data labels, category sorting, resizing, and position editing.
+- [~] Update charts when source cells change; charts currently support one source range each.
 - [ ] Import and export `.xlsx` workbooks while preserving supported sheets, formulas, styles, and metadata.
 - [ ] Add reusable print layouts, page setup, print areas, headers/footers, pagination preview, and PDF generation.
 - [ ] Add conditional formatting, data bars, color scales, icon sets, custom formats, and formatting rules.

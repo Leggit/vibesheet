@@ -193,6 +193,22 @@ describe('WorkbookStore', () => {
     expect(store.charts()).toHaveLength(1);
     expect(store.charts()[0].title).toBe('Revenue');
     expect(store.charts()[0].range).toBe('A1:B3');
+    expect(store.addChart('A1:A1')).toBe(false);
+    expect(
+      store.updateChart(store.charts()[0]!.id, {
+        range: 'B3:B1',
+        sort: 'ascending',
+        x: -10,
+        width: 200,
+      }),
+    ).toBe(true);
+    expect(store.charts()[0]).toMatchObject({
+      range: 'B1:B3',
+      sort: 'ascending',
+      x: 0,
+      width: 300,
+    });
+    expect(store.updateChart(store.charts()[0]!.id, { range: 'ZZ1:ZZ2' })).toBe(false);
   });
 
   it('exports and restores a workbook backup', () => {

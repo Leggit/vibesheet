@@ -31,99 +31,6 @@
   scrollbar-width: thin;
 }
 
-.chart-card {
-  position: absolute;
-  z-index: 6;
-  top: 52px;
-  right: 24px;
-  width: 260px;
-  height: 176px;
-  overflow: hidden;
-  border: 1px solid #dde3ea;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 8px 28px #26384d20;
-}
-
-.chart-card header {
-  display: flex;
-  height: 48px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 10px 6px 12px;
-  border-bottom: 1px solid #eef0f3;
-}
-
-.chart-card header div {
-  display: grid;
-  gap: 2px;
-}
-
-.chart-card header strong {
-  color: #263142;
-  font-size: 12px;
-}
-
-.chart-card header span {
-  color: #87909d;
-  font-size: 9px;
-  text-transform: uppercase;
-}
-
-.chart-card header button {
-  width: 24px;
-  height: 24px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: #7b8491;
-  cursor: pointer;
-}
-
-.chart-preview {
-  position: relative;
-  display: flex;
-  height: 128px;
-  align-items: end;
-  gap: 12px;
-  padding: 18px 20px 18px;
-  background:
-    linear-gradient(#edf0f4 1px, transparent 1px) 0 0 / 100% 32px,
-    #fff;
-}
-
-.chart-preview span {
-  flex: 1;
-  height: 42%;
-  border-radius: 3px 3px 0 0;
-  background: #3975e8;
-}
-
-.chart-preview span:nth-child(2) { height: 68%; background: #69a0ef; }
-.chart-preview span:nth-child(3) { height: 52%; background: #3975e8; }
-.chart-preview span:nth-child(4) { height: 82%; background: #69a0ef; }
-.chart-preview span:nth-child(5) { height: 62%; background: #3975e8; }
-
-.chart-preview.line-chart {
-  align-items: center;
-  clip-path: polygon(0 45%, 20% 28%, 40% 58%, 60% 18%, 80% 42%, 100% 10%, 100% 100%, 0 100%);
-  background: #edf4ff;
-}
-
-.chart-preview.line-chart span {
-  display: none;
-}
-
-.chart-preview.pie-chart {
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle, #fff 0 23%, transparent 24%), conic-gradient(#3975e8 0 35%, #69a0ef 35% 62%, #b7cdf3 62% 82%, #e9edf5 82%);
-}
-
-.chart-preview.pie-chart span {
-  display: none;
-}
-
 .sheet-grid {
   display: grid;
   width: max-content;
@@ -315,9 +222,5 @@
   .row-resize-handle {
     bottom: -6px;
     height: 13px;
-  }
-
-  .chart-card {
-    width: min(260px, calc(100vw - 28px));
   }
 }

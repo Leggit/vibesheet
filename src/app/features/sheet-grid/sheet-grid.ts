@@ -10,6 +10,7 @@ import {
 import { Component } from '@angular/core';
 import { WorkbookStore } from '../../core/state/workbook-store';
 import { columnLabel, createCellReference, parseCellReference } from '../../domain/cell-references';
+import { ChartCard } from './components/chart-card';
 
 const ROW_HEIGHT = 27;
 const VIRTUAL_BUFFER = 8;
@@ -23,6 +24,7 @@ interface ResizePreview {
 
 @Component({
   selector: 'ns-sheet-grid',
+  imports: [ChartCard],
   templateUrl: './sheet-grid.html',
   styleUrl: './sheet-grid.css',
 })
@@ -70,11 +72,16 @@ export class SheetGrid {
     this.dataRows().slice(this.virtualRange().start, this.virtualRange().end),
   );
   readonly resizePreview = signal<ResizePreview | null>(null);
+  readonly chartLayoutVersion = signal(0);
   private readonly scrollHost = viewChild<ElementRef<HTMLDivElement>>('sheetScroll');
   private readonly cellEditor = viewChild<ElementRef<HTMLInputElement>>('cellEditor');
   private focusedEditReference: string | null = null;
   private isRangeSelecting = false;
   private suppressNextClick = false;
+  readonly chartAreaWidth = computed(() => {
+    this.chartLayoutVersion();
+    return this.scrollHost()?.nativeElement.clientWidth ?? 900;
+  });
 
   constructor() {
     effect(() => {
@@ -131,6 +138,7 @@ export class SheetGrid {
         high = middle - 1;
       }
     }
+
     const firstVisibleRow = low;
     let lastVisibleRow = firstVisibleRow;
     const viewportBottom = viewport.scrollTop + viewport.clientHeight;
@@ -452,8 +460,9 @@ export class SheetGrid {
     }
   }
 
-  removeChart(chartId: string): void {
-    this.store.removeChart(chartId);
+  @HostListener('window:resize')
+  updateChartLayout(): void {
+    this.chartLayoutVersion.update((version) => version + 1);
   }
 
   private focusActiveCell(): void {

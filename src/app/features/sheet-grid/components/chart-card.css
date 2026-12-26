@@ -1,0 +1,250 @@
+.chart-card {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  min-width: 300px;
+  min-height: 220px;
+  flex-direction: column;
+  border: 1px solid #dde3ea;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 28px #26384d20;
+}
+
+.chart-card header {
+  display: flex;
+  min-height: 44px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 6px 12px;
+  border-bottom: 1px solid #eef0f3;
+  cursor: move;
+  touch-action: none;
+}
+
+.chart-card header div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.chart-card header strong {
+  overflow: hidden;
+  color: #263142;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart-card header span {
+  color: #87909d;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.chart-card header button {
+  min-width: 25px;
+  height: 25px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #7b8491;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.chart-card header .chart-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 3px;
+}
+
+.chart-actions button:hover {
+  background: #f1f4f8;
+  color: #263142;
+}
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: visible;
+}
+
+.pie-svg {
+  min-height: 190px;
+}
+
+.chart-gridline {
+  stroke: #e9edf2;
+  stroke-width: 1;
+}
+
+.chart-axis {
+  stroke: #aeb7c3;
+  stroke-width: 1;
+}
+
+.chart-axis-label,
+.chart-category-label {
+  fill: #727d8c;
+  font-size: 10px;
+}
+
+.chart-category-label {
+  font-size: 9px;
+}
+
+.chart-line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-point {
+  stroke: white;
+  stroke-width: 1.5;
+}
+
+.chart-data-label,
+.pie-data-label {
+  fill: #394454;
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.pie-data-label {
+  fill: white;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.chart-legend {
+  display: flex;
+  min-height: 24px;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 3px 12px 8px;
+  color: #596575;
+  font-size: 10px;
+}
+
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chart-legend i {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 2px;
+}
+
+.chart-empty {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: center;
+  justify-items: center;
+  margin: 0;
+  padding: 18px;
+  color: #778292;
+  font-size: 12px;
+  text-align: center;
+}
+
+.chart-resize-handle {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  background:
+    linear-gradient(135deg, transparent 0 42%, #aab3bf 43% 49%, transparent 50%),
+    linear-gradient(135deg, transparent 0 63%, #aab3bf 64% 70%, transparent 71%);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.chart-dialog-backdrop {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #17203355;
+}
+
+.chart-dialog {
+  display: grid;
+  width: min(390px, calc(100vw - 32px));
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #e1e5ea;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 18px 50px #1a243866;
+}
+
+.chart-dialog h2 {
+  margin: 0;
+  color: #263142;
+  font-size: 16px;
+}
+
+.chart-dialog label {
+  display: grid;
+  gap: 5px;
+  color: #4d5766;
+  font-size: 12px;
+}
+
+.chart-dialog input:not([type='checkbox']),
+.chart-dialog select {
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid #dfe3e8;
+  border-radius: 5px;
+  background: #fff;
+  color: #263142;
+  font: inherit;
+}
+
+.chart-dialog .chart-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.chart-dialog-actions button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #dfe3e8;
+  border-radius: 5px;
+  background: white;
+  color: #394454;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chart-dialog-actions .chart-save-button {
+  border-color: #3975e8;
+  background: #3975e8;
+  color: white;
+}

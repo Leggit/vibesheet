@@ -140,18 +140,7 @@
       }
     }
   </div>
-  @for (chart of store.charts(); track chart.id) {
-    <section class="chart-card" [attr.data-chart-type]="chart.type" [attr.data-range]="chart.range">
-      <header>
-        <div>
-          <strong>{{ chart.title }}</strong>
-          <span>{{ chart.type }} · {{ chart.range }}</span>
-        </div>
-        <button type="button" aria-label="Remove chart" (click)="removeChart(chart.id)">×</button>
-      </header>
-      <div class="chart-preview" [class.line-chart]="chart.type === 'line'" [class.pie-chart]="chart.type === 'pie'">
-        <span></span><span></span><span></span><span></span><span></span>
-      </div>
-    </section>
+  @for (chart of store.charts(); track chart.id; let index = $index) {
+    <ns-chart-card [chart]="chart" [chartIndex]="index" [containerWidth]="chartAreaWidth()" />
   }
 </div>

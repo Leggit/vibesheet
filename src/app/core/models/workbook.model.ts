@@ -21,6 +21,7 @@ export interface WorkbookActivity {
 }
 
 export type ChartType = 'bar' | 'line' | 'pie';
+export type ChartSortOrder = 'none' | 'ascending' | 'descending';
 
 export interface WorkbookChart {
   id: string;
@@ -29,6 +30,13 @@ export interface WorkbookChart {
   type: ChartType;
   range: string;
   position?: 'top-right';
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  sort?: ChartSortOrder;
+  showLegend?: boolean;
+  showLabels?: boolean;
 }
 
 export type ShareRole = 'owner' | 'editor' | 'viewer';

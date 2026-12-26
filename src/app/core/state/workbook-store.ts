@@ -9,6 +9,7 @@ import type {
 } from '../models/cell.model';
 import type {
   ChartType,
+  ChartSortOrder,
   ShareRole,
   Sheet,
   Workbook,
@@ -41,6 +42,7 @@ import {
   translateFormula,
 } from '../../domain/workbook-operations';
 import { csvToCells, exportSheetCsv, parseCsv } from '../../domain/csv-workbook';
+import { parseChartRange } from '../../domain/chart-data';
 
 type ToggleableStyle = 'bold' | 'italic' | 'underline';
 const EMPTY_STYLE: CellStyle = {};
@@ -62,8 +64,7 @@ export class WorkbookStore {
     () => this.workbook()?.sheets.find((sheet) => sheet.id === this.activeSheetId()) ?? null,
   );
   readonly charts = computed(
-    () =>
-      this.workbook()?.charts?.filter((chart) => chart.sheetId === this.activeSheetId()) ?? [],
+    () => this.workbook()?.charts?.filter((chart) => chart.sheetId === this.activeSheetId()) ?? [],
   );
   private readonly selection = new WorkbookSelectionState();
   readonly activeCell = this.selection.activeCell;
@@ -92,9 +93,8 @@ export class WorkbookStore {
   });
   readonly presence = signal<WorkbookPresence[]>([]);
   readonly conflict = signal<Workbook | null>(null);
-  private readonly channel = typeof BroadcastChannel !== 'undefined'
-    ? new BroadcastChannel('northstar-workbook')
-    : null;
+  private readonly channel =
+    typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('northstar-workbook') : null;
   private readonly clientId = crypto.randomUUID();
 
   constructor() {
@@ -677,7 +677,11 @@ export class WorkbookStore {
     this.history.record(this.workbook() ?? workbook);
     const restored = structuredClone(workbook);
     restored.activity = [
-      { id: crypto.randomUUID(), at: new Date().toISOString(), description: 'Restored workbook backup' },
+      {
+        id: crypto.randomUUID(),
+        at: new Date().toISOString(),
+        description: 'Restored workbook backup',
+      },
       ...restored.activity,
     ].slice(0, 50);
     this.workbookState.set(restored);
@@ -698,30 +702,65 @@ export class WorkbookStore {
     return start === end ? start : `${start}:${end}`;
   }
 
-  addChart(
-    range = this.selectedRangeText(),
-    type: ChartType = 'bar',
-    title = 'Chart',
-  ): boolean {
+  addChart(range = this.selectedRangeText(), type: ChartType = 'bar', title = 'Chart'): boolean {
     const sheet = this.activeSheet();
-    if (!sheet || !range.trim()) {
+    const parsedRange = sheet && parseChartRange(sheet, range);
+    if (!sheet || !parsedRange) {
+      this.validationError.set('Choose a valid range containing at least two cells.');
       return false;
     }
+    this.validationError.set(null);
     this.transact('Inserted chart', (workbook) => {
       const chart: WorkbookChart = {
         id: crypto.randomUUID(),
         sheetId: sheet.id,
         title: title.trim() || 'Chart',
         type,
-        range: range.trim().toUpperCase(),
+        range: parsedRange.normalized,
         position: 'top-right',
+        sort: 'none',
+        showLegend: true,
+        showLabels: false,
       };
       workbook.charts = [...(workbook.charts ?? []), chart];
     });
     return true;
   }
 
-  updateChart(chartId: string, options: Partial<Pick<WorkbookChart, 'title' | 'type' | 'range'>>): void {
+  updateChart(
+    chartId: string,
+    options: Partial<
+      Pick<
+        WorkbookChart,
+        | 'title'
+        | 'type'
+        | 'range'
+        | 'x'
+        | 'y'
+        | 'width'
+        | 'height'
+        | 'sort'
+        | 'showLegend'
+        | 'showLabels'
+      >
+    >,
+  ): boolean {
+    const workbook = this.workbook();
+    const existing = workbook?.charts?.find((candidate) => candidate.id === chartId);
+    if (!workbook || !existing) {
+      return false;
+    }
+    if (options.range !== undefined) {
+      const sheet = workbook.sheets.find((candidate) => candidate.id === existing.sheetId);
+      const parsedRange = sheet && parseChartRange(sheet, options.range);
+      if (!parsedRange) {
+        this.validationError.set('Choose a valid range containing at least two cells.');
+        return false;
+      }
+      options = { ...options, range: parsedRange.normalized };
+    }
+
+    this.validationError.set(null);
     this.transact('Edited chart', (workbook) => {
       const chart = workbook.charts?.find((candidate) => candidate.id === chartId);
       if (!chart) {
@@ -734,9 +773,31 @@ export class WorkbookStore {
         chart.type = options.type;
       }
       if (options.range !== undefined) {
-        chart.range = options.range.trim().toUpperCase();
+        chart.range = options.range;
+      }
+      if (options.x !== undefined) {
+        chart.x = Math.max(0, Math.round(options.x));
+      }
+      if (options.y !== undefined) {
+        chart.y = Math.max(0, Math.round(options.y));
+      }
+      if (options.width !== undefined) {
+        chart.width = Math.max(300, Math.min(900, Math.round(options.width)));
+      }
+      if (options.height !== undefined) {
+        chart.height = Math.max(220, Math.min(700, Math.round(options.height)));
+      }
+      if (options.sort !== undefined) {
+        chart.sort = options.sort;
+      }
+      if (options.showLegend !== undefined) {
+        chart.showLegend = options.showLegend;
+      }
+      if (options.showLabels !== undefined) {
+        chart.showLabels = options.showLabels;
       }
     });
+    return true;
   }
 
   removeChart(chartId: string): void {
@@ -820,7 +881,11 @@ export class WorkbookStore {
     restored.revision = (this.workbook()?.revision ?? 0) + 1;
     restored.revisions = this.revisions();
     restored.activity = [
-      { id: crypto.randomUUID(), at: new Date().toISOString(), description: 'Restored a previous version' },
+      {
+        id: crypto.randomUUID(),
+        at: new Date().toISOString(),
+        description: 'Restored a previous version',
+      },
       ...restored.activity,
     ].slice(0, 50);
     this.history.record(this.workbook()!);

@@ -63,6 +63,7 @@ button {
   ns-status-bar,
   ns-sheet-tabs,
   .resize-handle,
+  .chart-resize-handle,
   .chart-dialog-backdrop {
     display: none !important;
   }
@@ -87,9 +88,13 @@ button {
   }
 
   .chart-card {
-    position: relative;
-    top: auto;
-    right: auto;
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    height: 320px !important;
+    margin: 12px 0;
     break-inside: avoid;
   }
 }
