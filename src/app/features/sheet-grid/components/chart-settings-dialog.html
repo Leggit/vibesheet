@@ -1,0 +1,47 @@
+<div class="chart-dialog-backdrop" role="presentation" (mousedown)="close()">
+  <section
+    class="chart-dialog"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'Edit ' + chart().title"
+    (mousedown)="$event.stopPropagation()"
+  >
+    <h2>Edit chart</h2>
+    <label>
+      Chart title
+      <input [value]="editTitle()" (input)="updateText($event, 'title')" />
+    </label>
+    <label>
+      Data range
+      <input [value]="editRange()" (input)="updateText($event, 'range')" placeholder="A1:B6" />
+    </label>
+    <label>
+      Chart type
+      <select [value]="editType()" (change)="updateType($event)">
+        <option value="bar">Column chart</option>
+        <option value="line">Line chart</option>
+        <option value="pie">Pie chart</option>
+      </select>
+    </label>
+    <label>
+      Sort categories by first series
+      <select [value]="editSort()" (change)="updateSort($event)">
+        <option value="none">Source order</option>
+        <option value="ascending">Ascending</option>
+        <option value="descending">Descending</option>
+      </select>
+    </label>
+    <label class="chart-checkbox">
+      <input type="checkbox" [checked]="editLegend()" (change)="updateToggle($event, 'legend')" />
+      Show legend
+    </label>
+    <label class="chart-checkbox">
+      <input type="checkbox" [checked]="editLabels()" (change)="updateToggle($event, 'labels')" />
+      Show data labels
+    </label>
+    <div class="chart-dialog-actions">
+      <button type="button" (click)="close()">Cancel</button>
+      <button type="button" class="chart-save-button" (click)="saveSettings()">Save</button>
+    </div>
+  </section>
+</div>

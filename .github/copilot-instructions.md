@@ -39,3 +39,14 @@ applyTo: "src/**/*.ts"
 ## When changing existing code
 - Follow established patterns in the surrounding code.
 - Do not refactor unrelated code. Mention problems you notice instead.
+
+## File size and splitting
+- Before writing a feature, list the files you will create and each one's job.
+- Aim for under 250 lines per TypeScript file and 150 per template.
+- A component only presents and handles interaction. Put business rules in
+  pure functions and HTTP calls in data-access services.
+- Split a template section into a child component when it has its own
+  state, behaviour or clear name.
+- If an edit would push a file over the limit, split it first.
+- Do not dodge limits by compressing code or moving it into catch-all
+  `utils` or `helpers` files.

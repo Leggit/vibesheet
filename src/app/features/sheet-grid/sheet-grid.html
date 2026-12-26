@@ -5,10 +5,10 @@
   aria-label="Spreadsheet grid"
   tabindex="0"
   (scroll)="updateVirtualWindow($event)"
-  (keydown)="handleGridKeydown($event)"
-  (copy)="handleCopy($event, false)"
-  (cut)="handleCopy($event, true)"
-  (paste)="handlePaste($event)"
+  nsGridKeyboard
+  (copy)="selection.handleCopy($event, false)"
+  (cut)="selection.handleCopy($event, true)"
+  (paste)="selection.handlePaste($event)"
 >
   <div
     class="sheet-grid"
@@ -41,11 +41,11 @@
           aria-orientation="vertical"
           tabindex="0"
           [attr.aria-label]="'Resize column ' + column.label"
-          (pointerdown)="startResize($event, 'column', column.index)"
-          (pointermove)="moveResize($event)"
-          (pointerup)="finishResize()"
-          (pointercancel)="finishResize()"
-          (keydown)="resizeWithKeyboard($event, 'column', column.index)"
+          (pointerdown)="resizing.startResize($event, 'column', column.index)"
+          (pointermove)="resizing.moveResize($event)"
+          (pointerup)="resizing.finishResize()"
+          (pointercancel)="resizing.finishResize()"
+          (keydown)="resizing.resizeWithKeyboard($event, 'column', column.index)"
         ></span>
       </div>
     }
@@ -68,11 +68,11 @@
           aria-orientation="horizontal"
           tabindex="0"
           [attr.aria-label]="'Resize row ' + (row + 1)"
-          (pointerdown)="startResize($event, 'row', row)"
-          (pointermove)="moveResize($event)"
-          (pointerup)="finishResize()"
-          (pointercancel)="finishResize()"
-          (keydown)="resizeWithKeyboard($event, 'row', row)"
+          (pointerdown)="resizing.startResize($event, 'row', row)"
+          (pointermove)="resizing.moveResize($event)"
+          (pointerup)="resizing.finishResize()"
+          (pointercancel)="resizing.finishResize()"
+          (keydown)="resizing.resizeWithKeyboard($event, 'row', row)"
         ></span>
       </div>
       @for (column of columns(); track column.index) {
@@ -111,10 +111,10 @@
           [attr.aria-selected]="store.isSelected(reference)"
           [tabIndex]="reference === store.activeCell() ? 0 : -1"
           role="gridcell"
-          (mousedown)="startRangeSelection(reference, $event)"
-          (mouseenter)="extendRangeSelection(reference)"
-          (click)="selectCell(reference, $event)"
-          (dblclick)="beginCellEdit(reference)"
+          (mousedown)="selection.startRangeSelection(reference, $event)"
+          (mouseenter)="selection.extendRangeSelection(reference)"
+          (click)="selection.selectCell(reference, $event)"
+          (dblclick)="selection.beginCellEdit(reference)"
         >
           @if (store.editDraft()?.reference === reference && store.editSource() === 'grid') {
             <input
@@ -123,8 +123,8 @@
               [value]="store.editDraft()?.value ?? ''"
               [attr.aria-label]="'Edit ' + reference"
               [attr.list]="style.validation ? 'validation-' + reference : null"
-              (input)="updateDraft($event)"
-              (blur)="commitCellEdit($event)"
+              (input)="selection.updateDraft($event)"
+              (blur)="selection.commitCellEdit($event)"
             />
             @if (style.validation; as validation) {
               <datalist [id]="'validation-' + reference">

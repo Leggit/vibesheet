@@ -11,20 +11,16 @@ import { Component } from '@angular/core';
 import { WorkbookStore } from '../../core/state/workbook-store';
 import { columnLabel, createCellReference, parseCellReference } from '../../domain/cell-references';
 import { ChartCard } from './components/chart-card';
+import { focusGridCell, GridKeyboard } from './grid-keyboard.directive';
+import { GridResizeController } from './grid-resize-controller';
+import { GridSelectionController } from './grid-selection-controller';
 
 const ROW_HEIGHT = 27;
 const VIRTUAL_BUFFER = 8;
 
-interface ResizePreview {
-  axis: 'row' | 'column';
-  index: number;
-  start: number;
-  size: number;
-}
-
 @Component({
   selector: 'ns-sheet-grid',
-  imports: [ChartCard],
+  imports: [ChartCard, GridKeyboard],
   templateUrl: './sheet-grid.html',
   styleUrl: './sheet-grid.css',
 })
@@ -71,13 +67,12 @@ export class SheetGrid {
   readonly visibleRows = computed(() =>
     this.dataRows().slice(this.virtualRange().start, this.virtualRange().end),
   );
-  readonly resizePreview = signal<ResizePreview | null>(null);
+  readonly resizing = new GridResizeController(this.store);
+  readonly selection = new GridSelectionController(this.store, () => this.focusActiveCell());
   readonly chartLayoutVersion = signal(0);
   private readonly scrollHost = viewChild<ElementRef<HTMLDivElement>>('sheetScroll');
   private readonly cellEditor = viewChild<ElementRef<HTMLInputElement>>('cellEditor');
   private focusedEditReference: string | null = null;
-  private isRangeSelecting = false;
-  private suppressNextClick = false;
   readonly chartAreaWidth = computed(() => {
     this.chartLayoutVersion();
     return this.scrollHost()?.nativeElement.clientWidth ?? 900;
@@ -158,14 +153,14 @@ export class SheetGrid {
   }
 
   columnWidth(column: number): number {
-    const preview = this.resizePreview();
+    const preview = this.resizing.preview();
     return preview?.axis === 'column' && preview.index === column
       ? preview.size
       : this.store.columnWidth(column);
   }
 
   rowHeight(row: number): number {
-    const preview = this.resizePreview();
+    const preview = this.resizing.preview();
     return preview?.axis === 'row' && preview.index === row
       ? preview.size
       : this.store.rowHeight(row);
@@ -193,271 +188,9 @@ export class SheetGrid {
     return top;
   }
 
-  selectCell(reference: string, event: MouseEvent): void {
-    if (event.target instanceof HTMLInputElement || this.isRangeSelecting) {
-      return;
-    }
-    if (this.suppressNextClick) {
-      this.suppressNextClick = false;
-      this.focusActiveCell();
-      return;
-    }
-    if (this.store.editDraft()?.reference !== reference && !this.store.commitEdit()) {
-      return;
-    }
-    if (event.shiftKey) {
-      this.store.extendRange(reference);
-    } else {
-      this.store.selectCell(reference);
-    }
-    if (event.currentTarget instanceof HTMLElement) {
-      event.currentTarget.focus({ preventScroll: true });
-    }
-  }
-
-  startRangeSelection(reference: string, event: MouseEvent): void {
-    if (
-      event.target instanceof HTMLButtonElement ||
-      event.target instanceof HTMLInputElement ||
-      event.button !== 0
-    ) {
-      return;
-    }
-    this.suppressNextClick = false;
-    if (!this.store.commitEdit()) {
-      return;
-    }
-    this.isRangeSelecting = true;
-    if (event.shiftKey) {
-      this.store.extendRange(reference);
-    } else {
-      this.store.selectRange(reference, reference);
-    }
-    if (event.currentTarget instanceof HTMLElement) {
-      event.currentTarget.focus({ preventScroll: true });
-    }
-  }
-
-  extendRangeSelection(reference: string): void {
-    if (this.isRangeSelecting) {
-      this.store.extendRange(reference);
-    }
-  }
-
   @HostListener('document:mouseup')
   stopRangeSelection(): void {
-    if (!this.isRangeSelecting) {
-      return;
-    }
-    this.isRangeSelecting = false;
-    this.suppressNextClick = true;
-  }
-
-  beginCellEdit(reference: string): void {
-    this.store.selectCell(reference);
-    this.store.beginEdit();
-  }
-
-  updateDraft(event: Event): void {
-    if (event.target instanceof HTMLInputElement) {
-      this.store.updateEditDraft(event.target.value);
-    }
-  }
-
-  commitCellEdit(event: FocusEvent): void {
-    this.store.commitEdit();
-    if (this.store.editDraft() && event.target instanceof HTMLInputElement) {
-      requestAnimationFrame(() => event.target instanceof HTMLInputElement && event.target.focus());
-    }
-  }
-
-  handleCopy(event: ClipboardEvent, cut: boolean): void {
-    const clipboard = event.clipboardData;
-    if (!clipboard) {
-      return;
-    }
-    const values = this.store.selectionValues();
-    if (!values.length) {
-      return;
-    }
-    clipboard.setData('text/plain', values.map((row) => row.join('\t')).join('\n'));
-    clipboard.setData('application/x-northstar-origin', this.store.selectionOrigin());
-    event.preventDefault();
-    if (cut) {
-      this.store.clearSelection();
-    }
-  }
-
-  handlePaste(event: ClipboardEvent): void {
-    const clipboard = event.clipboardData;
-    if (!clipboard || !Array.from(clipboard.types).includes('text/plain')) {
-      return;
-    }
-    event.preventDefault();
-    const value = clipboard.getData('text/plain');
-    const sourceOrigin = clipboard.getData('application/x-northstar-origin');
-    const validSource = sourceOrigin && parseCellReference(sourceOrigin) ? sourceOrigin : undefined;
-    this.store.pasteText(value, validSource);
-  }
-
-  startResize(event: PointerEvent, axis: 'row' | 'column', index: number): void {
-    event.preventDefault();
-    event.stopPropagation();
-    const target = event.currentTarget;
-    if (!(target instanceof HTMLElement)) {
-      return;
-    }
-    target.setPointerCapture(event.pointerId);
-    const size = axis === 'row' ? this.store.rowHeight(index) : this.store.columnWidth(index);
-    this.resizePreview.set({
-      axis,
-      index,
-      start: axis === 'row' ? event.clientY : event.clientX,
-      size,
-    });
-  }
-
-  moveResize(event: PointerEvent): void {
-    const preview = this.resizePreview();
-    if (!preview) {
-      return;
-    }
-    const position = preview.axis === 'row' ? event.clientY : event.clientX;
-    const minimum = preview.axis === 'row' ? 20 : 48;
-    const maximum = preview.axis === 'row' ? 120 : 500;
-    this.resizePreview.set({
-      ...preview,
-      size: Math.max(minimum, Math.min(maximum, preview.size + position - preview.start)),
-      start: position,
-    });
-  }
-
-  finishResize(): void {
-    const preview = this.resizePreview();
-    if (!preview) {
-      return;
-    }
-    if (preview.axis === 'row') {
-      this.store.setRowHeight(preview.index, preview.size);
-    } else {
-      this.store.setColumnWidth(preview.index, preview.size);
-    }
-    this.resizePreview.set(null);
-  }
-
-  resizeWithKeyboard(event: KeyboardEvent, axis: 'row' | 'column', index: number): void {
-    const delta =
-      axis === 'row'
-        ? event.key === 'ArrowDown'
-          ? 5
-          : event.key === 'ArrowUp'
-            ? -5
-            : 0
-        : event.key === 'ArrowRight'
-          ? 5
-          : event.key === 'ArrowLeft'
-            ? -5
-            : 0;
-    if (delta) {
-      event.preventDefault();
-      event.stopPropagation();
-      if (axis === 'row') {
-        this.store.setRowHeight(index, this.store.rowHeight(index) + delta);
-      } else {
-        this.store.setColumnWidth(index, this.store.columnWidth(index) + delta);
-      }
-    }
-  }
-
-  handleGridKeydown(event: KeyboardEvent): void {
-    const isEditing = Boolean(this.store.editDraft());
-    if (isEditing) {
-      if (
-        event.target instanceof HTMLInputElement &&
-        event.target.classList.contains('cell-editor')
-      ) {
-        if (event.key === 'Enter' && !event.shiftKey) {
-          event.preventDefault();
-          this.store.commitEdit();
-          if (!this.store.editDraft()) {
-            this.store.moveSelection(1, 0);
-            this.focusActiveCell();
-          }
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          this.store.cancelEdit();
-          this.focusActiveCell();
-        } else if (event.key === 'Tab') {
-          event.preventDefault();
-          this.store.commitEdit();
-          if (!this.store.editDraft()) {
-            this.store.moveSelection(0, event.shiftKey ? -1 : 1);
-            this.focusActiveCell();
-          }
-        }
-      }
-      return;
-    }
-
-    const modifier = event.ctrlKey || event.metaKey;
-    if (modifier && event.key.toLowerCase() === 'z') {
-      event.preventDefault();
-      event.shiftKey ? this.store.redo() : this.store.undo();
-      return;
-    }
-    if (modifier && event.key.toLowerCase() === 'y') {
-      event.preventDefault();
-      this.store.redo();
-      return;
-    }
-    if (modifier && event.key.toLowerCase() === 'b') {
-      event.preventDefault();
-      this.store.toggleStyle('bold');
-      return;
-    }
-    if (modifier && event.key.toLowerCase() === 'i') {
-      event.preventDefault();
-      this.store.toggleStyle('italic');
-      return;
-    }
-    if (modifier && event.key.toLowerCase() === 'd') {
-      event.preventDefault();
-      this.store.fillSelection('down');
-      return;
-    }
-    if (modifier && event.key.toLowerCase() === 'r') {
-      event.preventDefault();
-      this.store.fillSelection('right');
-      return;
-    }
-
-    const directions: Record<string, readonly [number, number]> = {
-      ArrowUp: [-1, 0],
-      ArrowDown: [1, 0],
-      ArrowLeft: [0, -1],
-      ArrowRight: [0, 1],
-      Enter: [1, 0],
-      Tab: [0, event.shiftKey ? -1 : 1],
-    };
-    const direction = directions[event.key];
-    if (direction) {
-      event.preventDefault();
-      this.store.moveSelection(
-        direction[0],
-        direction[1],
-        event.shiftKey && event.key.startsWith('Arrow'),
-      );
-      this.focusActiveCell();
-    } else if (event.key === 'F2' || event.key === 'Enter') {
-      event.preventDefault();
-      this.store.beginEdit();
-    } else if (event.key === 'Backspace' || event.key === 'Delete') {
-      event.preventDefault();
-      this.store.clearSelection();
-    } else if (event.key.length === 1 && !modifier && !event.altKey) {
-      event.preventDefault();
-      this.store.beginEdit(event.key);
-    }
+    this.selection.stopRangeSelection();
   }
 
   @HostListener('window:resize')
@@ -467,14 +200,8 @@ export class SheetGrid {
 
   private focusActiveCell(): void {
     const host = this.scrollHost()?.nativeElement;
-    if (!host) {
-      return;
-    }
-    const activeCell = host.querySelector<HTMLElement>(`[data-cell="${this.store.activeCell()}"]`);
-    if (activeCell) {
-      activeCell.focus({ preventScroll: true });
-    } else {
-      host.focus({ preventScroll: true });
+    if (host) {
+      focusGridCell(host, this.store.activeCell());
     }
   }
 }
