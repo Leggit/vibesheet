@@ -1,0 +1,95 @@
+:root {
+  color-scheme: light;
+  --ink: #202124;
+  --muted: #717782;
+  --line: #e4e7eb;
+  --surface: #fff;
+  --canvas: #f8f9fb;
+  --blue: #3167d5;
+  --blue-dark: #2457c5;
+  --blue-pale: #edf3ff;
+  --green: #1b8c62;
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-size: 13px;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+
+  ns-workbook-header,
+  .menu-bar,
+  ns-formatting-toolbar,
+  ns-formula-bar,
+  ns-status-bar,
+  ns-sheet-tabs,
+  .resize-handle,
+  .chart-dialog-backdrop {
+    display: none !important;
+  }
+
+  .app-shell,
+  .sheet-workspace,
+  ns-sheet-grid,
+  .sheet-scroll {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .sheet-grid {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .grid-cell {
+    break-inside: avoid;
+  }
+
+  .chart-card {
+    position: relative;
+    top: auto;
+    right: auto;
+    break-inside: avoid;
+  }
+}

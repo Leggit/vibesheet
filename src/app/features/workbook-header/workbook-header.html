@@ -1,0 +1,138 @@
+<header class="topbar">
+  <a class="brand" routerLink="/" aria-label="Northstar home">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32">
+        <path d="M4 23.5 12.3 6l5.1 10.2 3.2-6.7L28 23.5H4Z" fill="currentColor" />
+        <path
+          d="m12.3 6 5.1 10.2L21 9.5 28 23.5H4L12.3 6Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
+    <span class="brand-name">northstar</span>
+  </a>
+  <div class="document-heading">
+    <div class="title-row">
+      <input
+        class="document-title"
+        [value]="store.workbook()?.title ?? ''"
+        aria-label="Spreadsheet title"
+        spellcheck="false"
+        (change)="renameWorkbook($event)"
+      />
+      <button
+        class="icon-button favorite-button"
+        [class.is-favorite]="favorite()"
+        [attr.aria-label]="favorite() ? 'Remove from favorites' : 'Add to favorites'"
+        title="Add to favorites"
+        (click)="toggleFavorite()"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
+        </svg>
+      </button>
+      <button
+        class="icon-button cloud-button"
+        aria-label="File location"
+        title="Saved on this device"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M7.5 18.5h10a4 4 0 0 0 .6-7.9A6.2 6.2 0 0 0 6.2 9.4a4.6 4.6 0 0 0 1.3 9.1Z" />
+        </svg>
+      </button>
+    </div>
+    <div class="save-status" [class.is-saving]="store.saveStatus() === 'saving'">
+      <span class="save-dot"></span>
+      <span>{{ saveLabel() }}</span>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <div class="collaborators" aria-label="People viewing this sheet">
+      <span class="avatar avatar-mint" [title]="store.identity()?.name ?? 'You'">
+        {{ (store.identity()?.name ?? 'Y').slice(0, 1).toUpperCase() }}
+      </span>
+      @for (person of store.presence(); track person.clientId) {
+        <span class="avatar avatar-lavender" [title]="person.name + ' at ' + person.activeCell">
+          {{ person.name.slice(0, 1).toUpperCase() }}
+        </span>
+      }
+      <span class="presence-label">{{ 1 + store.presence().length }} here</span>
+    </div>
+    <button class="share-button" (click)="shareWorkbook()">
+      <svg viewBox="0 0 20 20"><path d="M10 12V3m0 0L6.5 6.5M10 3l3.5 3.5M4 10v5.5h12V10" /></svg>
+      Share
+    </button>
+    <button class="icon-button more-button" aria-label="Comments" title="Comments" (click)="openComments()">💬</button>
+    <button class="icon-button more-button" aria-label="Version history" title="Version history" (click)="openHistory()">⟳</button>
+    <button class="icon-button more-button" aria-label="More options" title="More options">
+      <svg viewBox="0 0 24 24">
+        <circle cx="5" cy="12" r="1.4" />
+        <circle cx="12" cy="12" r="1.4" />
+        <circle cx="19" cy="12" r="1.4" />
+      </svg>
+    </button>
+  </div>
+</header>
+@if (shareDialogOpen()) {
+  <div class="header-dialog-backdrop" role="presentation" (mousedown)="closeDialogs()">
+    <section class="header-dialog" role="dialog" aria-modal="true" aria-label="Share workbook" (mousedown)="$event.stopPropagation()">
+      <h2>Share workbook</h2>
+      <label>Email address<input [value]="shareEmail()" (input)="updateShareEmail($event)" placeholder="person@example.com" /></label>
+      <label>Permission
+        <select [value]="shareRole()" (change)="updateShareRole($event)">
+          <option value="editor">Can edit</option>
+          <option value="viewer">Can view</option>
+        </select>
+      </label>
+      <div class="share-list">
+        @for (share of store.shares(); track share.email) {
+          <span>{{ share.email }} · {{ share.role }}</span>
+        }
+      </div>
+      <div class="header-dialog-actions">
+        <button type="button" (click)="closeDialogs()">Cancel</button>
+        <button type="button" class="primary" (click)="submitShare()">Share</button>
+      </div>
+    </section>
+  </div>
+}
+@if (historyDialogOpen()) {
+  <div class="header-dialog-backdrop" role="presentation" (mousedown)="closeDialogs()">
+    <section class="header-dialog" role="dialog" aria-modal="true" aria-label="Version history" (mousedown)="$event.stopPropagation()">
+      <h2>Version history</h2>
+      @for (revision of store.revisions(); track revision.id) {
+        <button type="button" class="revision-row" (click)="restoreRevision(revision.id)">
+          <strong>{{ revision.description }}</strong>
+          <span>{{ revision.at }}</span>
+        </button>
+      }
+      @empty {
+        <p>No previous versions yet.</p>
+      }
+      <div class="header-dialog-actions"><button type="button" (click)="closeDialogs()">Close</button></div>
+    </section>
+  </div>
+}
+@if (commentDialogOpen()) {
+  <div class="header-dialog-backdrop" role="presentation" (mousedown)="closeDialogs()">
+    <section class="header-dialog" role="dialog" aria-modal="true" aria-label="Comments" (mousedown)="$event.stopPropagation()">
+      <h2>Comments</h2>
+      <label>Add comment at {{ store.activeCell() }}<input [value]="commentText()" (input)="updateComment($event)" placeholder="Write a comment" /></label>
+      <button type="button" class="primary" (click)="submitComment()">Comment</button>
+      <div class="comment-list">
+        @for (comment of store.comments(); track comment.id) {
+          <article [class.resolved]="comment.resolved">
+            <strong>{{ comment.author }} · {{ comment.reference }}</strong>
+            <p>{{ comment.text }}</p>
+            @if (!comment.resolved) {
+              <button type="button" (click)="store.resolveComment(comment.id)">Resolve</button>
+            }
+          </article>
+        }
+      </div>
+      <div class="header-dialog-actions"><button type="button" (click)="closeDialogs()">Close</button></div>
+    </section>
+  </div>
+}

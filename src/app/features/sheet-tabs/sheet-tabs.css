@@ -1,0 +1,146 @@
+:host {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.sheet-tabs-bar {
+  display: flex;
+  height: 42px;
+  flex: 0 0 42px;
+  align-items: stretch;
+  padding: 0 12px;
+  border-top: 1px solid #e3e6ea;
+  background: #f8f9fa;
+}
+
+.add-sheet-button,
+.all-sheets-button,
+.tab-scroll-button {
+  display: inline-flex;
+  width: 31px;
+  flex: 0 0 31px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: #687180;
+  cursor: pointer;
+}
+
+.add-sheet-button {
+  font-size: 22px;
+  font-weight: 300;
+}
+
+.add-sheet-button:hover,
+.all-sheets-button:hover,
+.tab-scroll-button:hover {
+  color: #243348;
+  background: #edf0f4;
+}
+
+.all-sheets-button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.sheet-tabs {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sheet-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sheet-tab {
+  position: relative;
+  display: flex;
+  min-width: 116px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border: 0;
+  border-right: 1px solid #eaecf0;
+  background: transparent;
+  color: #646d79;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sheet-tab:hover {
+  background: #eef1f5;
+}
+
+.sheet-tab.is-active {
+  background: #fff;
+  color: #315fc3;
+  font-weight: 600;
+}
+
+.sheet-tab.is-active::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: #4b79dd;
+  content: '';
+}
+
+.tab-scroll-button {
+  width: 25px;
+  flex-basis: 25px;
+  font-size: 21px;
+}
+
+.tab-footer-spacer {
+  flex: 1 1 auto;
+}
+
+.explore-button {
+  display: inline-flex;
+  height: 29px;
+  align-self: center;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid #e3e6eb;
+  border-radius: 4px;
+  background: #fff;
+  color: #6e7784;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.explore-button:hover {
+  border-color: #cbd4e3;
+  color: #415a7b;
+}
+
+.explore-button svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #7695c5;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 760px) {
+  .sheet-tabs-bar {
+    padding: 0 6px;
+  }
+
+  .explore-button {
+    display: none;
+  }
+}

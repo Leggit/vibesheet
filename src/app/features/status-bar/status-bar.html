@@ -1,0 +1,21 @@
+<div class="status-bar">
+  <div class="status-left">
+    <span class="status-lock" aria-hidden="true">◈</span>
+    <span>Ready</span>
+  </div>
+  @if (store.validationError(); as error) {
+    <span class="validation-message" role="alert">{{ error }}</span>
+  }
+  <div class="selection-summary" aria-live="polite">{{ store.selectionSummary() }}</div>
+  <div class="status-right">
+    <span class="sync-indicator"><i></i> Saved on this device</span>
+    <button
+      class="help-button"
+      aria-label="Keyboard shortcuts"
+      title="Keyboard shortcuts"
+      (click)="feedback.notify('Use arrow keys to move, Enter to edit, and Ctrl+Z to undo.')"
+    >
+      ?
+    </button>
+  </div>
+</div>

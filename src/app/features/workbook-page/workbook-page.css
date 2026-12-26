@@ -1,0 +1,245 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.app-shell {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+.system-banner {
+  z-index: 9;
+  display: flex;
+  min-height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-bottom: 1px solid #edc98b;
+  background: #fff8e8;
+  color: #72521f;
+  font-size: 12px;
+}
+
+.system-banner button {
+  height: 27px;
+  padding: 0 9px;
+  border: 1px solid #d2ad68;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.conflict-banner {
+  border-bottom-color: #aabde4;
+  background: #edf3ff;
+  color: #355b9b;
+}
+
+.menu-bar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  height: 34px;
+  flex: 0 0 34px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 21px;
+  border-bottom: 1px solid #eef0f2;
+  background: #fff;
+}
+
+.menu-popover {
+  position: absolute;
+  z-index: 20;
+  top: 30px;
+  display: grid;
+  width: 210px;
+  padding: 6px;
+  border: 1px solid #e1e5ea;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 10px 30px #26384d20;
+}
+
+.menu-popover button {
+  height: 34px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #404956;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.menu-popover button:hover {
+  background: #f1f4f8;
+  color: #202124;
+}
+
+.menu-popover button:disabled {
+  color: #a6acb5;
+  cursor: not-allowed;
+}
+
+.shortcut-backdrop {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #17203355;
+}
+
+.shortcut-dialog {
+  width: min(430px, calc(100vw - 32px));
+  padding: 18px;
+  border: 1px solid #e1e5ea;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 18px 50px #1a243866;
+}
+
+.shortcut-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.shortcut-dialog dl {
+  display: grid;
+  gap: 7px;
+  margin: 0 0 15px;
+}
+
+.shortcut-dialog dl div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.shortcut-dialog dt {
+  color: #4d5766;
+}
+
+.shortcut-dialog dd {
+  margin: 0;
+  color: #3975e8;
+  font-family: monospace;
+}
+
+.shortcut-dialog > button {
+  float: right;
+  height: 31px;
+  padding: 0 12px;
+  border: 1px solid #dfe3e8;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.menu-item {
+  height: 27px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #555d69;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.menu-item:hover,
+.menu-item.is-open {
+  background: #f1f3f6;
+  color: #202124;
+}
+
+.sheet-workspace {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  background: #fff;
+}
+
+.loading-state,
+.load-error {
+  display: grid;
+  height: 100%;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  color: #687180;
+  text-align: center;
+}
+
+.load-error h1 {
+  margin: 0;
+  color: #263142;
+  font-size: 20px;
+}
+
+.load-error p {
+  max-width: 520px;
+  margin: 0;
+}
+
+.toast-region {
+  position: fixed;
+  z-index: 10;
+  right: 25px;
+  bottom: 65px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 11px 15px;
+  border: 1px solid #e7e9ed;
+  border-radius: 7px;
+  background: #263448;
+  color: white;
+  font-size: 12px;
+  box-shadow: 0 4px 18px #17273c26;
+  animation: toast-in 0.18s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(5px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .menu-bar {
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .menu-bar {
+    gap: 0;
+    padding: 0 8px;
+  }
+
+  .menu-item {
+    padding: 0 6px;
+  }
+}

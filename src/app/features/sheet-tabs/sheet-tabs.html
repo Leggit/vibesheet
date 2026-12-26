@@ -1,0 +1,46 @@
+<footer class="sheet-tabs-bar">
+  <button
+    class="add-sheet-button"
+    aria-label="Add sheet"
+    title="Add sheet"
+    (click)="store.addSheet()"
+  >
+    +
+  </button>
+  <button
+    class="all-sheets-button"
+    aria-label="All sheets"
+    title="All sheets"
+    (click)="showSheetList()"
+  >
+    <svg viewBox="0 0 20 20"><path d="M4 5h12M4 10h12M4 15h12" /></svg>
+  </button>
+  <div class="sheet-tabs" role="tablist" aria-label="Sheets">
+    @for (sheet of store.workbook()?.sheets ?? []; track sheet.id) {
+      <button
+        class="sheet-tab"
+        [class.is-active]="sheet.id === store.activeSheetId()"
+        role="tab"
+        [attr.aria-selected]="sheet.id === store.activeSheetId()"
+        (click)="store.activateSheet(sheet.id)"
+      >
+        {{ sheet.name }}
+      </button>
+    }
+  </div>
+  <button
+    class="tab-scroll-button"
+    aria-label="Scroll sheet tabs"
+    (click)="feedback.notify('More sheets are available in the tab strip.')"
+  >
+    ›
+  </button>
+  <div class="tab-footer-spacer"></div>
+  <button class="explore-button" (click)="feedback.notify('Explore insights are a preview.')">
+    <svg viewBox="0 0 20 20">
+      <path d="M3 15.5 7.5 11l3 2.5L17 6" />
+      <path d="M12.5 6H17v4.5" />
+    </svg>
+    Explore
+  </button>
+</footer>

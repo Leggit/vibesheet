@@ -1,0 +1,26 @@
+<section class="formula-bar" aria-label="Formula bar">
+  <div class="name-box">
+    <input
+      [value]="store.activeCell()"
+      aria-label="Cell reference"
+      spellcheck="false"
+      (keydown)="goToReference($event)"
+    />
+    <span class="name-box-chevron">⌄</span>
+  </div>
+  <span class="formula-divider"></span>
+  <span class="formula-symbol" aria-hidden="true">ƒx</span>
+  <input
+    id="formula-input"
+    class="formula-input"
+    [value]="store.formulaValue()"
+    placeholder="Enter a value or formula"
+    aria-label="Formula input"
+    autocomplete="off"
+    spellcheck="false"
+    (focus)="beginEdit()"
+    (input)="updateDraft($event)"
+    (blur)="commitOnBlur()"
+    (keydown)="handleFormulaKeydown($event)"
+  />
+</section>

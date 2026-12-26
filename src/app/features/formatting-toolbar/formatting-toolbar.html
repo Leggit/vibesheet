@@ -1,0 +1,330 @@
+<section class="toolbar" aria-label="Formatting toolbar">
+  <button
+    class="tool-button"
+    aria-label="Undo"
+    title="Undo (Ctrl+Z)"
+    [disabled]="!store.canUndo()"
+    (click)="store.undo()"
+  >
+    <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4.5 9H14a6 6 0 0 1 0 12h-2" /></svg>
+  </button>
+  <button
+    class="tool-button"
+    aria-label="Redo"
+    title="Redo (Ctrl+Y)"
+    [disabled]="!store.canRedo()"
+    (click)="store.redo()"
+  >
+    <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5m4.5 5H10a6 6 0 0 0 0 12h2" /></svg>
+  </button>
+  <span class="toolbar-separator"></span>
+  <button
+    class="tool-button zoom-button"
+    title="Zoom"
+    (click)="feedback.notify('Zoom is set to 100%.')"
+  >
+    100% <span class="chevron">⌄</span>
+  </button>
+  <span class="toolbar-separator"></span>
+  <button
+    class="tool-button font-button"
+    title="Font"
+    (click)="feedback.notify('Arial is the current font.')"
+  >
+    Arial <span class="chevron">⌄</span>
+  </button>
+  <button
+    class="tool-button font-size-button"
+    title="Font size"
+    (click)="feedback.notify('Font size is 10 pt.')"
+  >
+    10 <span class="chevron">⌄</span>
+  </button>
+  <span class="toolbar-separator"></span>
+  <button
+    class="tool-button format-button"
+    aria-label="Format as currency"
+    title="Currency"
+    (click)="store.setNumberFormat('currency')"
+  >
+    $
+  </button>
+  <button
+    class="tool-button format-button percent-button"
+    aria-label="Format as percent"
+    title="Percent"
+    (click)="store.setNumberFormat('percent')"
+  >
+    %
+  </button>
+  <button
+    class="tool-button format-button number-format-button"
+    title="More number formats"
+    (click)="store.setNumberFormat('number')"
+  >
+    123 <span class="chevron">⌄</span>
+  </button>
+  <span class="toolbar-separator"></span>
+  <button
+    class="tool-button bold-button"
+    aria-label="Bold"
+    title="Bold (Ctrl+B)"
+    [class.is-active]="store.cellStyle(store.activeCell()).bold"
+    (click)="toggleStyle('bold')"
+  >
+    <strong>B</strong>
+  </button>
+  <button
+    class="tool-button italic-button"
+    aria-label="Italic"
+    title="Italic (Ctrl+I)"
+    [class.is-active]="store.cellStyle(store.activeCell()).italic"
+    (click)="toggleStyle('italic')"
+  >
+    <em>I</em>
+  </button>
+  <button
+    class="tool-button underline-button"
+    aria-label="Underline"
+    title="Underline"
+    [class.is-active]="store.cellStyle(store.activeCell()).underline"
+    (click)="toggleStyle('underline')"
+  >
+    <span>U</span>
+  </button>
+  <button class="tool-button text-color-button" aria-label="Text color" title="Text color">
+    <span>A</span
+    ><i [style.backgroundColor]="store.cellStyle(store.activeCell()).color || '#202124'"></i>
+    <input
+      type="color"
+      aria-label="Choose text color"
+      [value]="store.cellStyle(store.activeCell()).color || '#202124'"
+      (input)="setColor($event, 'color')"
+    />
+  </button>
+</section>
+<section class="toolbar" aria-label="Cell layout">
+  <span class="toolbar-separator"></span>
+  <select
+    class="tool-select alignment-select"
+    aria-label="Horizontal alignment"
+    [value]="store.cellStyle(store.activeCell()).align ?? 'flex-start'"
+    (change)="setAlignment($event)"
+  >
+    <option value="flex-start">Align left</option>
+    <option value="center">Align center</option>
+    <option value="flex-end">Align right</option>
+  </select>
+  <select
+    class="tool-select border-select"
+    aria-label="Cell borders"
+    [value]="store.cellStyle(store.activeCell()).border ?? 'none'"
+    (change)="setBorder($event)"
+  >
+    <option value="none">No borders</option>
+    <option value="all">All borders</option>
+    <option value="outer">Outer border</option>
+  </select>
+  <button
+    class="tool-button wrap-button"
+    [class.is-active]="store.cellStyle(store.activeCell()).wrap"
+    aria-label="Wrap text"
+    title="Wrap text"
+    (click)="toggleWrap()"
+  >
+    Wrap
+  </button>
+  <button class="tool-button fill-button" aria-label="Cell fill color" title="Cell fill color">
+    <svg viewBox="0 0 24 24"><path d="m12 3 7 7-8 8-7-7 8-8Zm-8 8-2 2 7 7 2-2M13 5l6 6" /></svg>
+    <i [style.backgroundColor]="store.cellStyle(store.activeCell()).background || '#b9d1fc'"></i>
+    <input
+      type="color"
+      aria-label="Choose cell fill color"
+      [value]="store.cellStyle(store.activeCell()).background || '#dbeafe'"
+      (input)="setColor($event, 'background')"
+    />
+  </button>
+  <button
+    class="tool-button borders-button"
+    aria-label="Borders"
+    title="Borders"
+    (click)="store.setBorder('all')"
+  >
+    <svg viewBox="0 0 24 24">
+      <rect x="4" y="4" width="16" height="16" rx="1" />
+      <path d="M4 10h16M10 4v16" />
+    </svg>
+  </button>
+</section>
+<section class="toolbar data-toolbar" aria-label="Filtering, sorting, and validation">
+  <span class="toolbar-separator"></span>
+  <button
+    class="tool-button filter-button"
+    aria-label="Toggle filter"
+    title="Toggle filter"
+    [class.is-active]="store.filterEnabled()"
+    (click)="toggleFilter()"
+  >
+    <svg viewBox="0 0 24 24"><path d="M4 5h16l-6.5 7.2V19l-3-1.7v-5.1L4 5Z" /></svg>
+  </button>
+  <select
+    class="tool-select data-column-select"
+    aria-label="Data column"
+    [value]="selectedColumn()"
+    (change)="selectColumn($event)"
+  >
+    @for (column of columns(); track column.index) {
+      <option [value]="column.index">{{ column.label }}</option>
+    }
+  </select>
+  <select
+    class="tool-select filter-value-select"
+    aria-label="Filter value"
+    [value]="filterValue()"
+    (change)="changeFilter($event)"
+  >
+    <option value="">All values</option>
+    @for (value of filterOptions(); track value) {
+      <option [value]="value">{{ value }}</option>
+    }
+  </select>
+  <button
+    class="tool-button data-action-button"
+    aria-label="Sort ascending"
+    title="Sort ascending"
+    (click)="sort('ascending')"
+  >
+    A↑
+  </button>
+  <button
+    class="tool-button data-action-button"
+    aria-label="Sort descending"
+    title="Sort descending"
+    (click)="sort('descending')"
+  >
+    Z↓
+  </button>
+  <input
+    class="validation-input"
+    aria-label="Allowed values for selected cells"
+    placeholder="Allowed values"
+    [value]="validationValues()"
+    (input)="updateValidationValues($event)"
+  />
+  <button
+    class="tool-button data-action-button"
+    title="Apply list validation"
+    (click)="applyValidation()"
+  >
+    Validate
+  </button>
+  <button
+    class="tool-button data-action-button"
+    title="Remove validation"
+    (click)="clearValidation()"
+  >
+    Clear rule
+  </button>
+</section>
+<section class="toolbar sheet-operations-toolbar" aria-label="Sheet operations">
+  <span class="toolbar-separator"></span>
+  <button
+    class="tool-button data-action-button"
+    [disabled]="store.rowCount() >= maxRows"
+    (click)="store.insertRow()"
+  >
+    + Row
+  </button>
+  <button
+    class="tool-button data-action-button"
+    [disabled]="store.rowCount() <= 1"
+    (click)="store.deleteRow()"
+  >
+    − Row
+  </button>
+  <button
+    class="tool-button data-action-button"
+    [disabled]="store.columnCount() >= maxColumns"
+    (click)="store.insertColumn()"
+  >
+    + Column
+  </button>
+  <button
+    class="tool-button data-action-button"
+    [disabled]="store.columnCount() <= 1"
+    (click)="store.deleteColumn()"
+  >
+    − Column
+  </button>
+  <button
+    class="tool-button data-action-button"
+    [class.is-active]="store.activeSheet()?.frozenRows"
+    title="Toggle freezing through the selected row"
+    (click)="toggleFrozenRows()"
+  >
+    Freeze rows
+  </button>
+  <button
+    class="tool-button data-action-button"
+    [class.is-active]="store.activeSheet()?.frozenColumns"
+    title="Toggle freezing through the selected column"
+    (click)="toggleFrozenColumns()"
+  >
+    Freeze columns
+  </button>
+  <button
+    class="tool-button data-action-button"
+    title="Fill selection down (Ctrl+D)"
+    (click)="store.fillSelection('down')"
+  >
+    Fill down
+  </button>
+  <button
+    class="tool-button data-action-button"
+    title="Fill selection right (Ctrl+R)"
+    (click)="store.fillSelection('right')"
+  >
+    Fill right
+  </button>
+  <button
+    class="tool-button chart-button"
+    aria-label="Insert chart"
+    title="Insert chart"
+    (click)="openChartDialog()"
+  >
+    <svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V9" /></svg>
+  </button>
+</section>
+@if (chartDialogOpen()) {
+  <div class="chart-dialog-backdrop" role="presentation" (mousedown)="closeChartDialog()">
+    <section
+      class="chart-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Insert chart"
+      (mousedown)="$event.stopPropagation()"
+    >
+      <h2>Insert chart</h2>
+      <label>
+        Chart title
+        <input [value]="chartTitle()" (input)="updateChartTitle($event)" />
+      </label>
+      <label>
+        Data range
+        <input [value]="chartRange()" (input)="updateChartRange($event)" placeholder="A1:F6" />
+      </label>
+      <label>
+        Chart type
+        <select [value]="chartType()" (change)="updateChartType($event)">
+          <option value="bar">Column</option>
+          <option value="line">Line</option>
+          <option value="pie">Pie</option>
+        </select>
+      </label>
+      <div class="chart-dialog-actions">
+        <button type="button" class="tool-button" (click)="closeChartDialog()">Cancel</button>
+        <button type="button" class="tool-button chart-save-button" (click)="insertChart()">Insert</button>
+      </div>
+    </section>
+  </div>
+}

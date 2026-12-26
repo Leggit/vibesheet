@@ -1,0 +1,124 @@
+@if (store.loadError(); as loadError) {
+  <main class="load-error">
+    <h1>Couldn't open this spreadsheet</h1>
+    <p>{{ loadError }}</p>
+    <p>Your saved data has not been overwritten.</p>
+  </main>
+} @else if (store.workbook()) {
+  <div class="app-shell">
+    <ns-workbook-header />
+    @if (store.saveStatus() === 'error') {
+      <div class="system-banner" role="alert">
+        <span>Changes could not be saved.</span>
+        <button type="button" (click)="store.retrySave()">Retry save</button>
+      </div>
+    }
+    @if (store.conflict(); as conflict) {
+      <div class="system-banner conflict-banner" role="alert">
+        <span>A newer workbook revision was detected. Choose which version to keep.</span>
+        <button type="button" (click)="store.keepLocalConflictVersion()">Keep local</button>
+        <button type="button" (click)="store.keepRemoteConflictVersion()">Keep newer</button>
+      </div>
+    }
+    <nav class="menu-bar" aria-label="Main menu">
+      @for (menu of menus; track menu) {
+        <button
+          class="menu-item"
+          [class.is-open]="openMenu() === menu"
+          [attr.aria-expanded]="openMenu() === menu"
+          [attr.aria-haspopup]="menu === 'Help' ? null : 'menu'"
+          [attr.aria-controls]="openMenu() === menu ? 'menu-actions' : null"
+          (click)="showMenu(menu, $event)"
+        >{{ menu }}</button>
+      }
+      @if (openMenu(); as activeMenu) {
+        <div
+          id="menu-actions"
+          class="menu-popover"
+          role="menu"
+          [style.left.px]="menuPopoverLeft()"
+          [attr.aria-label]="activeMenu + ' actions'"
+        >
+          @switch (activeMenu) {
+            @case ('File') {
+              <button role="menuitem" (click)="downloadCsv()">Download CSV</button>
+              <button role="menuitem" (click)="csvInput.click()">Import CSV</button>
+              <button role="menuitem" (click)="downloadWorkbook()">Download workbook backup</button>
+              <button role="menuitem" (click)="restoreInput.click()">Restore workbook backup</button>
+              <button role="menuitem" (click)="printWorkbook()">Print / export PDF</button>
+            }
+            @case ('Edit') {
+              <button role="menuitem" [disabled]="!store.canUndo()" (click)="runMenuAction('undo')">Undo</button>
+              <button role="menuitem" [disabled]="!store.canRedo()" (click)="runMenuAction('redo')">Redo</button>
+              <button role="menuitem" (click)="runMenuAction('fill-down')">Fill down</button>
+              <button role="menuitem" (click)="runMenuAction('fill-right')">Fill right</button>
+              <button role="menuitem" (click)="runMenuAction('clear')">Clear selected cells</button>
+            }
+            @case ('View') {
+              <button role="menuitem" (click)="runMenuAction('freeze-rows')">Toggle frozen rows</button>
+              <button role="menuitem" (click)="runMenuAction('freeze-columns')">Toggle frozen columns</button>
+            }
+            @case ('Insert') {
+              <button role="menuitem" (click)="runMenuAction('insert-row')">Insert row</button>
+              <button role="menuitem" (click)="runMenuAction('insert-column')">Insert column</button>
+              <button role="menuitem" (click)="runMenuAction('insert-sheet')">Insert sheet</button>
+              <button role="menuitem" (click)="runMenuAction('insert-chart')">Insert chart</button>
+            }
+            @case ('Format') {
+              <button role="menuitem" (click)="runMenuAction('bold')">Bold</button>
+              <button role="menuitem" (click)="runMenuAction('italic')">Italic</button>
+              <button role="menuitem" (click)="runMenuAction('underline')">Underline</button>
+              <button role="menuitem" (click)="runMenuAction('currency')">Currency format</button>
+              <button role="menuitem" (click)="runMenuAction('percent')">Percent format</button>
+              <button role="menuitem" (click)="runMenuAction('number')">Number format</button>
+            }
+            @case ('Data') {
+              <button role="menuitem" (click)="runMenuAction('toggle-filter')">
+                {{ store.filterEnabled() ? 'Disable filters' : 'Enable filters' }}
+              </button>
+              <button role="menuitem" (click)="runMenuAction('sort-ascending')">Sort ascending</button>
+              <button role="menuitem" (click)="runMenuAction('sort-descending')">Sort descending</button>
+              <button role="menuitem" (click)="runMenuAction('clear-filter')">Clear filter on active column</button>
+            }
+            @case ('Tools') {
+              <button role="menuitem" (click)="runMenuAction('retry-save')">Retry save</button>
+              <button role="menuitem" (click)="runMenuAction('shortcuts')">Keyboard shortcuts</button>
+            }
+          }
+        </div>
+      }
+    </nav>
+    @if (shortcutDialogOpen()) {
+      <div class="shortcut-backdrop" role="presentation" (mousedown)="shortcutDialogOpen.set(false)">
+        <section class="shortcut-dialog" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" (mousedown)="$event.stopPropagation()">
+          <h2>Keyboard shortcuts</h2>
+          <dl>
+            <div><dt>Move selection</dt><dd>Arrow keys</dd></div>
+            <div><dt>Edit active cell</dt><dd>F2 or Enter</dd></div>
+            <div><dt>Undo / redo</dt><dd>Ctrl+Z / Ctrl+Y</dd></div>
+            <div><dt>Copy / cut / paste</dt><dd>Ctrl+C / Ctrl+X / Ctrl+V</dd></div>
+            <div><dt>Fill down / right</dt><dd>Ctrl+D / Ctrl+R</dd></div>
+            <div><dt>Close menus and dialogs</dt><dd>Escape</dd></div>
+          </dl>
+          <button type="button" (click)="shortcutDialogOpen.set(false)">Close</button>
+        </section>
+      </div>
+    }
+    <input #csvInput hidden type="file" accept=".csv,text/csv" (change)="importCsvFile($event)" />
+    <input #restoreInput hidden type="file" accept=".json,application/json" (change)="restoreWorkbookFile($event)" />
+    <ns-formatting-toolbar />
+    <ns-formula-bar />
+    <main class="sheet-workspace">
+      <ns-sheet-grid />
+      <ns-status-bar />
+    </main>
+    <ns-sheet-tabs />
+  </div>
+  @if (feedback.message(); as message) {
+    <div class="toast-region" role="status" aria-live="polite">
+      <div class="toast">{{ message }}</div>
+    </div>
+  }
+} @else {
+  <main class="loading-state" role="status">Opening your spreadsheet…</main>
+}

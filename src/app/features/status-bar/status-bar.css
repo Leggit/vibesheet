@@ -1,0 +1,71 @@
+:host {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.status-bar {
+  display: flex;
+  height: 30px;
+  flex: 0 0 30px;
+  align-items: center;
+  padding: 0 16px;
+  border-top: 1px solid #e9ebef;
+  background: #fbfcfd;
+  color: #838b97;
+  font-size: 10px;
+}
+
+.status-left,
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.status-lock {
+  color: #8ba0b9;
+  font-size: 13px;
+}
+
+.validation-message {
+  margin-left: 14px;
+  color: #b34b4b;
+}
+
+.selection-summary {
+  margin-left: auto;
+  margin-right: 25px;
+  color: #657084;
+  font-size: 10px;
+}
+
+.status-right {
+  gap: 15px;
+}
+
+.sync-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sync-indicator i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #44a880;
+}
+
+.help-button {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #9ca3af;
+  border-radius: 50%;
+  background: transparent;
+  color: #858c96;
+  font-size: 10px;
+  cursor: pointer;
+}
